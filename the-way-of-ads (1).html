@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Way of Ads | Amazon Advertising</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FF9900;
+    --gold-light: #FFAD33;
+    --gold-dark: #CC7A00;
+    --ink: #0F1111;
+    --ink-soft: #232F3E;
+    --cream: #FAFAF0;
+    --mist: #E8E5DC;
+    --text-primary: #0F1111;
+    --text-secondary: #565959;
+    --accent-glow: rgba(255, 153, 0, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ink);
+    color: var(--cream);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1s ease, visibility 1s ease;
+  }
+  .preloader.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .preloader-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 0.3s;
+  }
+  .preloader-line {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin-top: 24px;
+    transform: scaleX(0);
+    animation: expandLine 2s ease forwards 0.8s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes expandLine {
+    to { transform: scaleX(1); }
+  }
+
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    z-index: 1000;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.6s ease;
+    backdrop-filter: blur(0px);
+  }
+  nav.scrolled {
+    padding: 16px 48px;
+    background: rgba(15, 17, 17, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 153, 0, 0.1);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .nav-chapter {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  nav.scrolled .nav-chapter { opacity: 1; }
+
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px;
+    position: relative;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(255, 153, 0, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 30%, rgba(255, 173, 51, 0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(204, 122, 0, 0.03) 0%, transparent 40%);
+    animation: breathe 8s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 153, 0, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 153, 0, 0.03) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.8s;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 7.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--cream);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 2.1s;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    font-weight: 300;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2.5s;
+  }
+
+  .hero-author {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 2.8s;
+  }
+
+  .hero-scroll-cue {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 3.2s;
+  }
+  .hero-scroll-cue span {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .scroll-arrow {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  .chapter {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 48px;
+    position: relative;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+
+  .chapter-inner {
+    max-width: 720px;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+
+  .chapter-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .chapter-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 40px;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .chapter-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(250, 250, 240, 0.75);
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  .chapter-text p {
+    margin-bottom: 1.6em;
+  }
+  .chapter-text p:last-child { margin-bottom: 0; }
+
+  .chapter-text .highlight {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .chapter-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    transition: opacity 0.8s ease;
+  }
+
+  .ch-bg-1 { background: radial-gradient(ellipse at 75% 50%, rgba(255, 153, 0, 0.08) 0%, transparent 50%); }
+  .ch-bg-2 { background: radial-gradient(ellipse at 25% 40%, rgba(255, 173, 51, 0.06) 0%, transparent 50%); }
+  .ch-bg-3 { background: radial-gradient(circle at 60% 70%, rgba(255, 153, 0, 0.05) 0%, transparent 40%), radial-gradient(circle at 30% 30%, rgba(204, 122, 0, 0.04) 0%, transparent 30%); }
+  .ch-bg-4 { background: radial-gradient(ellipse at 50% 50%, rgba(255, 153, 0, 0.06) 0%, transparent 50%); }
+  .ch-bg-5 { background: radial-gradient(ellipse at 80% 20%, rgba(255, 173, 51, 0.07) 0%, transparent 50%); }
+  .ch-bg-6 { background: radial-gradient(circle at 20% 80%, rgba(255, 153, 0, 0.05) 0%, transparent 40%), radial-gradient(circle at 70% 40%, rgba(204, 122, 0, 0.04) 0%, transparent 40%); }
+  .ch-bg-7 { background: radial-gradient(ellipse at 40% 60%, rgba(255, 153, 0, 0.07) 0%, transparent 50%); }
+  .ch-bg-8 { background: radial-gradient(ellipse at 30% 50%, rgba(255, 153, 0, 0.06) 0%, transparent 50%); }
+  .ch-bg-9 { background: radial-gradient(circle at 70% 30%, rgba(255, 153, 0, 0.05) 0%, transparent 40%), radial-gradient(circle at 40% 70%, rgba(204, 122, 0, 0.05) 0%, transparent 40%); }
+
+  .chapter-decoration {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .deco-line {
+    width: 1px;
+    height: 120px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0.15;
+  }
+
+  .deco-circle {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 153, 0, 0.08);
+  }
+
+  .deco-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.3;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+  }
+  .divider-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .divider-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255, 153, 0, 0.3), transparent);
+  }
+  .divider-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    opacity: 0.5;
+  }
+
+  .chapter-quote {
+    border-left: 1px solid rgba(255, 153, 0, 0.3);
+    padding-left: 28px;
+    margin: 40px 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    color: var(--gold-light);
+    line-height: 1.8;
+  }
+
+  .interstitial {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 100px 48px;
+    position: relative;
+    scroll-snap-align: start;
+  }
+
+  .interstitial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--gold);
+    max-width: 700px;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  footer {
+    padding: 80px 48px;
+    text-align: center;
+    border-top: 1px solid rgba(255, 153, 0, 0.08);
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+  .footer-text {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+  }
+  .footer-amazon {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    opacity: 0.6;
+  }
+  .footer-amazon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .toc {
+    position: fixed;
+    right: 32px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .toc.visible { opacity: 1; }
+  .toc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 153, 0, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .toc-dot:hover {
+    border-color: var(--gold);
+    transform: scale(1.3);
+  }
+  .toc-dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(255, 153, 0, 0.3);
+  }
+  .toc-dot::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .toc-dot:hover::after { opacity: 1; }
+
+  .animate-in {
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .animate-in.visible {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .hero, .chapter { padding: 80px 24px; }
+    .interstitial { padding: 80px 24px; }
+    .toc { display: none; }
+    footer { padding: 60px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<div class="preloader" id="preloader">
+  <div class="preloader-logo">The Way of Ads</div>
+  <div class="preloader-line"></div>
+</div>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav id="nav">
+  <div class="nav-logo">The Way of Ads</div>
+  <div class="nav-chapter" id="navChapter">Introduction</div>
+</nav>
+
+<div class="toc" id="toc">
+  <div class="toc-dot active" data-label="Introduction" data-target="hero"></div>
+  <div class="toc-dot" data-label="Chapter I" data-target="ch1"></div>
+  <div class="toc-dot" data-label="Chapter II" data-target="ch2"></div>
+  <div class="toc-dot" data-label="Chapter III" data-target="ch3"></div>
+  <div class="toc-dot" data-label="Chapter IV" data-target="ch4"></div>
+  <div class="toc-dot" data-label="Chapter V" data-target="ch5"></div>
+  <div class="toc-dot" data-label="Chapter VI" data-target="ch6"></div>
+  <div class="toc-dot" data-label="Chapter VII" data-target="ch7"></div>
+  <div class="toc-dot" data-label="Chapter VIII" data-target="ch8"></div>
+  <div class="toc-dot" data-label="Chapter IX" data-target="ch9"></div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Amazon Advertising</div>
+    <h1 class="hero-title">The Way<br>of <em>Ads</em></h1>
+    <p class="hero-subtitle">The Timeless Art of Full-Funnel Advertising</p>
+    <p class="hero-author">Ancient principles for the modern marketplace</p>
+  </div>
+  <div class="hero-scroll-cue">
+    <span>Scroll to begin</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- CHAPTER 1 -->
+<section class="chapter" id="ch1">
+  <div class="chapter-bg ch-bg-1"></div>
+  <div class="chapter-decoration deco-circle" style="top: 10%; right: -60px;"></div>
+  <div class="chapter-decoration deco-line" style="top: 20%; left: 48px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter I</div>
+    <h2 class="chapter-heading animate-in">The Ad That Can Be Named<br>Is Not the Eternal Ad</h2>
+    <div class="chapter-text animate-in">
+      <p>The campaign that can be fully explained has not yet found its power. The keyword that can be perfectly defined is not the limitless keyword.</p>
+      <p>Over 300 million ad-supported customers pass through Amazon's properties each month. They do not arrive with a single intent. They arrive with ten thousand intents, shifting like water.</p>
+      <p>The unnamed intent is the origin of all discovery. The named query is the mother of ten thousand products. Free from assumption, you see the <span class="highlight">customer's true need</span>. Caught in metrics alone, you see only the surface.</p>
+      <p>These two, intuition and first-party signals, spring from the same source but differ in name only. This balance is the mystery. The gateway to all conversion.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERSTITIAL -->
+<div class="interstitial">
+  <div class="interstitial-text animate-in">
+    "The best ad does not feel like an ad.<br>It feels like an answer to a question<br>the shopper has not yet spoken."
+  </div>
+</div>
+
+<!-- CHAPTER 2 -->
+<section class="chapter" id="ch2">
+  <div class="chapter-bg ch-bg-2"></div>
+  <div class="chapter-decoration deco-dot" style="top: 30%; right: 15%;"></div>
+  <div class="chapter-decoration deco-dot" style="top: 32%; right: 16%;"></div>
+  <div class="chapter-decoration deco-dot" style="top: 34%; right: 14.5%;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter II</div>
+    <h2 class="chapter-heading animate-in">Sponsored Products:<br>The Flowing Water</h2>
+    <div class="chapter-text animate-in">
+      <p>Sponsored Products are the foundation. They appear where intent is highest: the search results page, the detail page, the place where 70% of shoppers never scroll past the first page.</p>
+      <p>Products on page one capture over 80% of views. The top three organic results claim 64% of all clicks. This is the terrain where visibility is survival. The Sponsored Products placement is your first foothold.</p>
+      <div class="chapter-quote">
+        Water does not compete with stone. It flows around it, finding its path. Sponsored Products do the same. They appear precisely where the customer already looks, at the moment desire takes shape.
+      </div>
+      <p>Automatic campaigns cast the net. Manual campaigns harvest the catch. <span class="highlight">One discovers; the other refines.</span> The wise advertiser runs both, knowing that what the algorithm surfaces in automatic targeting, you perfect through manual control.</p>
+      <p>At unBoxed 2025, Amazon unveiled Sponsored Products video: up to five feature videos per ASIN, where shoppers toggle through clips matched to their search. Early testing showed a 9% uplift in click-through rate and an 8x jump for shoppers who watched longer. The still image whispers. The video speaks.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 3 -->
+<section class="chapter" id="ch3">
+  <div class="chapter-bg ch-bg-3"></div>
+  <div class="chapter-decoration deco-circle" style="bottom: 5%; left: -80px; width: 280px; height: 280px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter III</div>
+    <h2 class="chapter-heading animate-in">Sponsored Brands:<br>The Empty Vessel</h2>
+    <div class="chapter-text animate-in">
+      <p>Thirty spokes share one hub. It is the space within the hub that makes it useful. Shape clay into a vessel; it is the space within that serves.</p>
+      <p>So it is with Sponsored Brands. The headline is not the message. It is the space your headline creates in the mind. The custom image is not the impression. It is the recognition it awakens. Three ad formats await: Product Collection, Store Spotlight, and Video.</p>
+      <p>Product Collection displays up to three ASINs in a single banner, linking to your detail page or Store. Store Spotlight routes shoppers into curated subpages of your Brand Store, where the full story lives. <span class="highlight">Video auto-plays in search results, stopping the scroll where static images cannot.</span></p>
+      <p>Sponsored Brands typically run at higher cost-per-click than Sponsored Products because the inventory is scarcer and the placement more prominent. Run them after your Sponsored Products campaigns mature. Let data teach you which keywords deserve the premium.</p>
+      <p>The brand that occupies mental space without crowding it has mastered the way.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERSTITIAL -->
+<div class="interstitial">
+  <div class="interstitial-text animate-in">
+    "Thirty products in a store.<br>It is the curated collection<br>that creates desire."
+  </div>
+</div>
+
+<!-- CHAPTER 4 -->
+<section class="chapter" id="ch4">
+  <div class="chapter-bg ch-bg-4"></div>
+  <div class="chapter-decoration deco-line" style="bottom: 30%; right: 48px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter IV</div>
+    <h2 class="chapter-heading animate-in">The Keyword<br>That Is Not Chased</h2>
+    <div class="chapter-text animate-in">
+      <p>The master of Amazon Ads does not chase every keyword. She plants seeds in fertile ground and lets the algorithm discover what grows.</p>
+      <p><span class="highlight">Automatic campaigns are the garden. Manual campaigns are the harvest.</span> Begin with auto targeting to let Amazon's A10 algorithm surface search terms you could not predict. Then migrate winners into exact-match manual campaigns where you control the bid.</p>
+      <p>Broad match casts wide nets across the river of intent. Phrase match follows the current. Exact match strikes at the heart. Each has its season. The wise advertiser uses all three, knowing that rigidity is the companion of wasted spend.</p>
+      <div class="chapter-quote">
+        Waterfall campaigns layer multiple automatic campaigns for the same product, each at a different bid. Lower bids control spend while higher bids fight for visibility. Over time, you find the perfect zone: the bid that brings sales without consuming your margin.
+      </div>
+      <p>Negative keywords are not acts of restriction. They are acts of <span class="highlight">compassion</span>. To exclude the irrelevant is to honor the relevant. Every irrelevant click you prevent is budget returned to a shopper who actually wants what you sell.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 5 -->
+<section class="chapter" id="ch5">
+  <div class="chapter-bg ch-bg-5"></div>
+  <div class="chapter-decoration deco-dot" style="top: 20%; left: 10%;"></div>
+  <div class="chapter-decoration deco-circle" style="top: 40%; right: -100px; width: 160px; height: 160px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter V</div>
+    <h2 class="chapter-heading animate-in">ACoS, TACoS,<br>and the Illusion of Control</h2>
+    <div class="chapter-text animate-in">
+      <p>The five metrics blind the eye when pursued without wisdom. ACoS, ROAS, CTR, CPC, and impressions, chased simultaneously, create chaos. Watched with patience, they reveal patterns.</p>
+      <p>ACoS measures advertising cost of sale: ad spend divided by ad-attributed revenue. It tells you the price of each paid dollar earned. But it sees only the rapids, not the river.</p>
+      <p><span class="highlight">TACoS, Total Advertising Cost of Sale, divides ad spend by total revenue</span>, organic included. It sees the whole river. A rising ACoS with a falling TACoS means your ads are spinning the flywheel. Organic sales are growing even if your ad efficiency appears to worsen.</p>
+      <div class="chapter-quote">
+        A low ACoS on a product nobody wants is a perfect path to nowhere. A high ACoS on a new product building sales velocity may be the sound of organic rank climbing. The goal is not a number. The goal is momentum.
+      </div>
+      <p>He who obsesses over cost per click has forgotten the cost of invisibility. She who ignores all metrics has abandoned the rudder entirely. The way lies between. Ideally, 50 to 75% of your total sales come from organic traffic. The rest is the paid current that keeps the wheel turning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERSTITIAL -->
+<div class="interstitial">
+  <div class="interstitial-text animate-in">
+    "The algorithm is impartial.<br>It sees the ten thousand shoppers<br>as they are, not as you wish them to be."
+  </div>
+</div>
+
+<!-- CHAPTER 6 -->
+<section class="chapter" id="ch6">
+  <div class="chapter-bg ch-bg-6"></div>
+  <div class="chapter-decoration deco-line" style="top: 15%; left: 48px;"></div>
+  <div class="chapter-decoration deco-dot" style="bottom: 25%; right: 20%;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter VI</div>
+    <h2 class="chapter-heading animate-in">Sponsored Display<br>and the Moonlight</h2>
+    <div class="chapter-text animate-in">
+      <p>Sponsored Display does not wait for the search. It finds the customer in the space between intention and action: browsing product pages, reading reviews, exploring categories.</p>
+      <p>Three targeting options define its reach. Product targeting places your ad on competitor detail pages. Views remarketing re-engages shoppers who viewed your listing within the past 30 days. Audience interests reaches customers based on shopping behaviors across categories.</p>
+      <p>Like moonlight, it illuminates without blinding. The retargeted shopper is not pursued. She is remembered. <span class="highlight">Display advertising is the art of gentle reminder.</span></p>
+      <div class="chapter-quote">
+        The customer who saw your product on Tuesday may buy it on Saturday. The seed needs time. Do not dig it up to check if it grows.
+      </div>
+      <p>Sponsored Display runs on cost-per-click, like its siblings. No minimum spend. It can promote even newer products with fewer reviews. Where DSP demands significant investment, Sponsored Display offers the same directional wisdom at a gentler threshold. It is the entry point to reaching customers beyond the search bar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 7 -->
+<section class="chapter" id="ch7">
+  <div class="chapter-bg ch-bg-7"></div>
+  <div class="chapter-decoration deco-circle" style="top: 15%; left: -80px; width: 200px; height: 200px;"></div>
+  <div class="chapter-decoration deco-line" style="bottom: 20%; right: 48px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter VII</div>
+    <h2 class="chapter-heading animate-in">Amazon DSP:<br>Beyond the Marketplace</h2>
+    <div class="chapter-text animate-in">
+      <p>There exists an advertising path that transcends the search bar entirely. Amazon DSP, the Demand-Side Platform, lets you programmatically buy display, video, and audio ads across Amazon's owned properties and thousands of premium third-party sites.</p>
+      <p>Fire TV. Twitch. IMDb. Prime Video, now with an ad-supported audience of over 130 million in the U.S., where 88% of viewers also shop on Amazon. Thursday Night Football, where a product seen during a play can be in a cart before the commercial ends. <span class="highlight">This is advertising that moves with the customer wherever attention rests.</span></p>
+      <p>DSP uses CPM pricing: cost per thousand impressions, not cost per click. It is built for full-funnel campaigns. Streaming TV ads at the top for awareness. Online video in the middle for consideration. Display ads at the bottom for conversion and retargeting.</p>
+      <div class="chapter-quote">
+        DSP can reach audiences who do not sell on Amazon, driving traffic to any website. It can retarget pixel audiences from your own DTC site. It can build lookalike segments from your best customers. The marketplace is the beginning, not the boundary.
+      </div>
+      <p>The minimum managed-service commitment is typically $50,000. This is not a path for the impatient or the underfunded. But for the brand that has mastered Sponsored Products and outgrown the search results page, DSP is the open sky.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER 8 -->
+<section class="chapter" id="ch8">
+  <div class="chapter-bg ch-bg-8"></div>
+  <div class="chapter-decoration deco-dot" style="top: 25%; right: 12%;"></div>
+  <div class="chapter-decoration deco-dot" style="top: 27%; right: 13%;"></div>
+  <div class="chapter-decoration deco-circle" style="bottom: 10%; left: -60px; width: 180px; height: 180px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter VIII</div>
+    <h2 class="chapter-heading animate-in">The Flywheel:<br>Where Paid Meets Organic</h2>
+    <div class="chapter-text animate-in">
+      <p>In machinery, a flywheel is a heavy revolving wheel that uses momentum to provide stability. At a standstill, it requires force to move. As it starts turning, momentum builds until the wheel turns on its own.</p>
+      <p>Amazon's advertising flywheel works the same way. <span class="highlight">Paid ads drive sales velocity. Sales velocity improves organic rank. Higher organic rank drives free traffic. Free traffic generates organic sales. Organic profit funds more ads.</span> The wheel turns.</p>
+      <p>Amazon's A10 algorithm ranks products based on sales velocity, conversion rate, keyword relevance, and customer satisfaction signals like reviews and return rates. Every sale from a Sponsored Products campaign feeds these signals. The algorithm does not distinguish between a paid sale and an organic one. A sale is a sale. Momentum is momentum.</p>
+      <div class="chapter-quote">
+        Bid aggressively on your category's primary search terms. If you convert more sales than competitors for two weeks, you climb from rank sixteen to the top of search. The top four organic placements collect the majority of all clicks. Once there, the flywheel sustains itself.
+      </div>
+      <p>But beware: scaling back advertising can slow the flywheel. Organic rank erodes without velocity. The wheel does not spin forever on its own. The way is balance. Enough paid force to maintain momentum. Enough organic strength to reduce dependence.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERSTITIAL -->
+<div class="interstitial">
+  <div class="interstitial-text animate-in">
+    "Brand+ builds awareness over time.<br>Performance+ drives action.<br>Together, they move customers<br>down the funnel like water down a mountain."
+  </div>
+</div>
+
+<!-- CHAPTER 9 -->
+<section class="chapter" id="ch9">
+  <div class="chapter-bg ch-bg-9"></div>
+  <div class="chapter-decoration deco-line" style="top: 18%; left: 48px;"></div>
+  <div class="chapter-decoration deco-circle" style="top: 30%; right: -100px; width: 240px; height: 240px;"></div>
+  <div class="chapter-inner">
+    <div class="chapter-number animate-in">Chapter IX</div>
+    <h2 class="chapter-heading animate-in">Return to the Source</h2>
+    <div class="chapter-text animate-in">
+      <p>In the end, every ad returns to its source: the product listing. No campaign can save what does not deserve to be found. No keyword can sell what does not deserve to be bought.</p>
+      <p><span class="highlight">The listing is the foundation.</span> The main image is the first handshake. The title is the first promise. A+ Content is the full story. Reviews are the proof. Before you advertise, perfect what you advertise. 59% of shoppers say they are more likely to buy from an Amazon ad, but only if the destination justifies the click.</p>
+      <p>Optimize your title with relevant keywords. Use all five bullet points. Fill every image slot. Build A+ Content with comparison charts and brand story modules. Enroll in Brand Registry to unlock Sponsored Brands, Brand Analytics, and your Amazon Store.</p>
+      <div class="chapter-quote">
+        The greatest Amazon advertisers understand this: advertising is not alchemy. It is amplification. It makes the good louder and the flawed more visible. A beautiful ad sending traffic to a listing with three-star reviews and one blurry photo is money poured into sand.
+      </div>
+      <p>Amazon's new unified Campaign Manager brings the Ads Console and DSP into a single interface. The Ads Agent builds campaigns from natural language. The Creative Agent generates streaming TV ads from a product page. AI simplifies what was once complex.</p>
+      <p>But tools are only tools. Start with the product. End with the customer. In between, let the way of ads guide your hand. Not with force, but with flow. The sale that comes from genuine value echoes forever in the flywheel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING -->
+<div class="interstitial" style="min-height: 80vh;">
+  <div style="text-align: center;">
+    <div class="interstitial-text animate-in" style="margin-bottom: 40px;">
+      "Empty your mind of assumptions.<br>Be formless, shapeless, like first-party signals.<br>You put data into a campaign, it becomes the campaign.<br>You put trust into the flywheel, it becomes the flywheel.<br>Be the ad, my friend."
+    </div>
+    <div class="divider animate-in">
+      <div class="divider-inner">
+        <div class="divider-line"></div>
+        <div class="divider-diamond"></div>
+        <div class="divider-line"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">The Way of Ads</div>
+  <p class="footer-text">A meditation on Amazon Advertising</p>
+  <div class="footer-amazon">
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M13.958 10.09c0 1.232.029 2.256-.591 3.351-.502.891-1.301 1.439-2.186 1.439-1.214 0-1.922-.924-1.922-2.292 0-2.692 2.415-3.182 4.7-3.182v.684zm3.186 7.705c-.209.189-.512.201-.748.074-1.051-.872-1.238-1.276-1.814-2.106-1.735 1.768-2.963 2.297-5.209 2.297-2.66 0-4.731-1.641-4.731-4.925 0-2.565 1.391-4.309 3.37-5.164 1.715-.754 4.11-.891 5.942-1.095v-.41c0-.753.058-1.642-.383-2.294-.385-.579-1.124-.82-1.775-.82-1.205 0-2.277.618-2.54 1.897-.054.285-.261.567-.549.582l-3.061-.333c-.259-.056-.548-.266-.472-.66C6.025 1.453 9.07 0 11.802 0c1.397 0 3.224.372 4.329 1.43 1.397 1.305 1.264 3.044 1.264 4.941v4.476c0 1.345.559 1.936 1.083 2.662.189.26.227.578-.008.773-.586.489-1.629 1.399-2.202 1.908l-.104-.095z"/>
+      <path d="M21.625 18.728c-1.862 1.377-4.563 2.111-6.889 2.111-3.263 0-6.2-1.205-8.423-3.208-.175-.158-.019-.374.19-.25 2.398 1.395 5.366 2.236 8.428 2.236 2.066 0 4.339-.428 6.43-1.314.315-.133.579.208.264.425z"/>
+      <path d="M22.393 17.834c-.238-.306-1.577-.145-2.178-.073-.183.022-.211-.137-.046-.252 1.066-.748 2.814-.532 3.018-.282.204.254-.054 2.014-.979 2.854-.142.129-.277.06-.214-.109.208-.517.674-1.676.399-2.138z"/>
+    </svg>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+  }, 2800);
+});
+
+const progressBar = document.getElementById('progressBar');
+const nav = document.getElementById('nav');
+const navChapter = document.getElementById('navChapter');
+const toc = document.getElementById('toc');
+const tocDots = document.querySelectorAll('.toc-dot');
+
+const chapters = [
+  { id: 'hero', label: 'Introduction' },
+  { id: 'ch1', label: 'Chapter I · The Eternal Ad' },
+  { id: 'ch2', label: 'Chapter II · Sponsored Products' },
+  { id: 'ch3', label: 'Chapter III · Sponsored Brands' },
+  { id: 'ch4', label: 'Chapter IV · Keywords' },
+  { id: 'ch5', label: 'Chapter V · ACoS & TACoS' },
+  { id: 'ch6', label: 'Chapter VI · Sponsored Display' },
+  { id: 'ch7', label: 'Chapter VII · Amazon DSP' },
+  { id: 'ch8', label: 'Chapter VIII · The Flywheel' },
+  { id: 'ch9', label: 'Chapter IX · The Source' },
+];
+
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  progressBar.style.width = progress + '%';
+
+  if (scrollTop > 80) {
+    nav.classList.add('scrolled');
+    toc.classList.add('visible');
+  } else {
+    nav.classList.remove('scrolled');
+    toc.classList.remove('visible');
+  }
+
+  let current = 0;
+  chapters.forEach((ch, i) => {
+    const el = document.getElementById(ch.id);
+    if (el && el.getBoundingClientRect().top < window.innerHeight * 0.5) {
+      current = i;
+    }
+  });
+  navChapter.textContent = chapters[current].label;
+  tocDots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === current);
+  });
+});
+
+tocDots.forEach((dot) => {
+  dot.addEventListener('click', () => {
+    const target = document.getElementById(dot.dataset.target);
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      const parent = entry.target;
+      const children = parent.querySelectorAll('.animate-in');
+      if (children.length > 0) {
+        children.forEach((child, i) => {
+          setTimeout(() => child.classList.add('visible'), i * 200);
+        });
+      }
+      if (parent.classList.contains('animate-in')) {
+        parent.classList.add('visible');
+      }
+    }
+  });
+}, { threshold: 0.2, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.chapter-inner, .interstitial-text, .interstitial > div').forEach(el => {
+  observer.observe(el);
+});
+document.querySelectorAll('.animate-in').forEach(el => {
+  if (!el.closest('.chapter-inner') && !el.closest('.interstitial > div')) {
+    observer.observe(el);
+  }
+});
+
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  document.querySelectorAll('.deco-circle').forEach(el => {
+    el.style.transform = `translateY(${scrollY * 0.03}px)`;
+  });
+  document.querySelectorAll('.deco-line').forEach(el => {
+    el.style.transform = `translateY(${scrollY * -0.02}px)`;
+  });
+});
+</script>
+</body>
+</html>
